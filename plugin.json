@@ -1,0 +1,21 @@
+{
+  "id": "prompt-polish",
+  "name": "AI Prompt Polish",
+  "version": "1.0.0",
+  "type": "general",
+  "description": "Polish the prompt in the chat composer with the configured model, then put the result back into the input box for review (AI 提示词润色).",
+  "author": "Moonlit-Pages",
+  "entry": {
+    "backend": "plugin.py",
+    "frontend": "dist/index.js"
+  },
+  "dependencies": [],
+  "qwenpaw_version": {
+    "min": "2.3.0"
+  },
+  "sdk": {
+    "version": "1.1.0",
+    "capabilities": ["apps", "models", "logging"]
+  },
+  "meta": {}
+}
