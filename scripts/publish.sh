@@ -16,28 +16,21 @@ if [ ! -s "$token_file" ]; then
 fi
 
 token="$(cat "$token_file")"
-scopes="$(curl -sI -H "Authorization: token $token" https://api.github.com/user \
-  | tr -d '\r' | awk -F': ' 'tolower($1)=="x-oauth-scopes" {print $2}')"
-echo "token scopes: ${scopes:-<none>}"
-case ",${scopes}," in
-  *,repo,*) ;;
-  *) echo "ERROR: token lacks repo scope" >&2; exit 1 ;;
-esac
 
 # Replace the stored gh token so git's credential helper uses this one.
 printf '%s' "$token" | gh auth login --with-token
 gh auth setup-git
 
-if gh repo view "$owner/$repo" >/dev/null 2>&1; then
-  echo "repo exists; ensuring remote"
-  git remote get-url origin >/dev/null 2>&1 || \
-    git remote add origin "https://github.com/$owner/$repo.git"
-else
-  echo "creating public repo"
-  gh repo create "$owner/$repo" --public \
-    --description "QwenPaw plugin: AI prompt polish button in the chat composer (issue #8892)" \
-    --source=. --remote=origin --push
+if ! gh repo view "$owner/$repo" >/dev/null 2>&1; then
+  echo "ERROR: $owner/$repo does not exist." >&2
+  echo "GitHub App tokens cannot call CreateRepository; create the empty" >&2
+  echo "public repo in the web UI first, then rerun this script." >&2
+  exit 1
 fi
+
+echo "repo exists; ensuring remote"
+git remote get-url origin >/dev/null 2>&1 || \
+  git remote add origin "https://github.com/$owner/$repo.git"
 
 git push -u origin main
 
