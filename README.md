@@ -5,6 +5,8 @@
 由你确认、编辑后再发送。插件不会自动发送消息，也不会改动对话历史。
 
 > Corresponding issue: [agentscope-ai/QwenPaw#8892](https://github.com/agentscope-ai/QwenPaw/issues/8892)
+>
+> Repository: <https://github.com/Moonlit-Pages/qwenpaw-prompt-polish>
 
 ## 功能
 
