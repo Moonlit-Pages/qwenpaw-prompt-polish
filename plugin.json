@@ -1,10 +1,11 @@
 {
   "id": "prompt-polish",
   "name": "AI Prompt Polish",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "type": "general",
-  "description": "Polish the prompt in the chat composer with the configured model, then put the result back into the input box for review (AI 提示词润色).",
+  "description": "Polish the prompt in the chat composer with the session model. Includes templates, optional recent-context injection, preview/refine, copy and request details (AI 提示词润色).",
   "author": "Moonlit-Pages",
+  "license": "Apache-2.0",
   "entry": {
     "backend": "plugin.py",
     "frontend": "dist/index.js"
@@ -15,7 +16,7 @@
   },
   "sdk": {
     "version": "1.1.0",
-    "capabilities": ["apps", "models", "logging"]
+    "capabilities": ["apps", "models", "logging", "storage"]
   },
   "meta": {}
 }
