@@ -1,30 +1,30 @@
 var ze;
-const a = (ze = window.QwenPaw) == null ? void 0 : ze.host, n = a == null ? void 0 : a.React, ct = (a == null ? void 0 : a.antd) ?? {}, {
-  Button: h,
-  Tooltip: st,
-  message: e,
+const a = (ze = window.QwenPaw) == null ? void 0 : ze.host, r = a == null ? void 0 : a.React, st = (a == null ? void 0 : a.antd) ?? {}, {
+  Button: x,
+  Tooltip: ut,
+  message: t,
   Dropdown: G,
   Modal: oe,
   Input: K,
-  InputNumber: ut,
-  Checkbox: dt,
+  InputNumber: dt,
+  Checkbox: pt,
   Tag: le,
-  List: _,
-  Popconfirm: pt,
-  Space: ae
-} = ct, mt = (a == null ? void 0 : a.antdIcons) ?? {}, {
+  List: I,
+  Popconfirm: mt,
+  Space: ie
+} = st, ft = (a == null ? void 0 : a.antdIcons) ?? {}, {
   HighlightOutlined: q,
   DownOutlined: B,
-  StarOutlined: Ie,
-  StarFilled: Oe,
-  EditOutlined: $e,
-  DeleteOutlined: Ae,
+  StarOutlined: ke,
+  StarFilled: $e,
+  EditOutlined: Ae,
+  DeleteOutlined: Oe,
   PlusOutlined: De,
   CopyOutlined: Le,
   InfoCircleOutlined: Fe
-} = mt, X = "prompt-polish", k = "/prompt-polish", ce = 12e3, ft = 7e4, se = 10, U = K == null ? void 0 : K.TextArea, yt = _ == null ? void 0 : _.Item;
-var He;
-const ht = (He = _ == null ? void 0 : _.Item) == null ? void 0 : He.Meta, Ne = G == null ? void 0 : G.Button, Et = {
+} = ft, X = "prompt-polish", k = "/prompt-polish", ce = 12e3, ht = 7e4, se = 10, H = K == null ? void 0 : K.TextArea, yt = I == null ? void 0 : I.Item;
+var Ue;
+const wt = (Ue = I == null ? void 0 : I.Item) == null ? void 0 : Ue.Meta, Me = G == null ? void 0 : G.Button, vt = {
   zh: {
     tooltip: "AI 润色提示词",
     empty: "请先输入要润色的提示词",
@@ -80,7 +80,8 @@ const ht = (He = _ == null ? void 0 : _.Item) == null ? void 0 : He.Meta, Ne = G
     default: "默认",
     setDefault: "设为默认",
     noTemplates: "暂无模板",
-    modelFallback: "当前会话模型不可用，已用默认模型"
+    modelFallback: "当前会话模型不可用，已用默认模型",
+    modelUnavailable: "无法读取当前会话模型，本次未润色；请刷新页面或升级 QwenPaw"
   },
   en: {
     tooltip: "Polish prompt with AI",
@@ -137,9 +138,10 @@ const ht = (He = _ == null ? void 0 : _.Item) == null ? void 0 : He.Meta, Ne = G
     default: "Default",
     setDefault: "Set as default",
     noTemplates: "No templates",
-    modelFallback: "Session model unavailable; used the default model"
+    modelFallback: "Session model unavailable; used the default model",
+    modelUnavailable: "Could not read the current chat model; nothing was polished. Refresh the page or upgrade QwenPaw."
   }
-}, xt = [
+}, Et = [
   {
     id: "general",
     name: { zh: "通用润色", en: "General" },
@@ -176,335 +178,381 @@ const ht = (He = _ == null ? void 0 : _.Item) == null ? void 0 : He.Meta, Ne = G
     is_default: !1
   }
 ];
-function vt() {
+function xt() {
   return typeof (a == null ? void 0 : a.useLocale) == "function" ? a.useLocale() : "zh";
 }
-function wt(r) {
-  return (r || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+function Tt(n) {
+  return (n || "").toLowerCase().startsWith("zh") ? "zh" : "en";
 }
-function j(r) {
+function j(n) {
   try {
-    return localStorage.getItem(`prompt-polish:${r}`) || "";
+    return localStorage.getItem(`prompt-polish:${n}`) || "";
   } catch {
     return "";
   }
 }
-function Q(r, t) {
+function Q(n, e) {
   try {
-    localStorage.setItem(`prompt-polish:${r}`, t);
+    localStorage.setItem(`prompt-polish:${n}`, e);
   } catch {
   }
 }
-function J(r, t) {
-  return r ? typeof r.name == "string" ? r.name : r.name[t] || r.name.zh || r.name.en || r.id : "";
+function J(n, e) {
+  return n ? typeof n.name == "string" ? n.name : n.name[e] || n.name.zh || n.name.en || n.id : "";
 }
-function Tt(r, t) {
-  return r ? typeof r == "string" ? r : r[t] || r.zh || r.en || "" : "";
+function St(n, e) {
+  return n ? typeof n == "string" ? n : n[e] || n.zh || n.en || "" : "";
 }
-function bt(r, t) {
-  var c;
-  const u = (c = Object.getOwnPropertyDescriptor(
+function bt(n, e) {
+  var i;
+  const c = (i = Object.getOwnPropertyDescriptor(
     window.HTMLTextAreaElement.prototype,
     "value"
-  )) == null ? void 0 : c.set;
-  u ? u.call(r, t) : r.value = t, r.selectionStart = r.selectionEnd = t.length, r.dispatchEvent(new Event("input", { bubbles: !0 }));
+  )) == null ? void 0 : i.set;
+  c ? c.call(n, e) : n.value = e, n.selectionStart = n.selectionEnd = e.length, n.dispatchEvent(new Event("input", { bubbles: !0 }));
 }
-function V(r) {
-  var b;
-  let t = r;
-  for (let S = 0; t && S < 12; S += 1) {
-    if ((b = t.matches) != null && b.call(t, '[class*="sender"]')) {
-      const O = t.querySelector(
+function V(n) {
+  var E;
+  let e = n;
+  for (let b = 0; e && b < 12; b += 1) {
+    if ((E = e.matches) != null && E.call(e, '[class*="sender"]')) {
+      const $ = e.querySelector(
         'textarea[data-sender-input="true"]'
       );
-      if (O) return O;
-      const $ = t.querySelector("textarea");
-      if ($ instanceof HTMLTextAreaElement) return $;
+      if ($) return $;
+      const A = e.querySelector("textarea");
+      if (A instanceof HTMLTextAreaElement) return A;
     }
-    t = t.parentElement;
+    e = e.parentElement;
   }
-  const c = Array.from(
+  const i = Array.from(
     document.querySelectorAll(
       'textarea[data-sender-input="true"]'
     )
-  ).find((S) => S.offsetParent !== null);
-  if (c) return c;
-  const v = document.activeElement instanceof HTMLElement ? document.activeElement.closest('[class*="sender"]') : null, w = v == null ? void 0 : v.querySelector("textarea");
-  if (w instanceof HTMLTextAreaElement) return w;
-  const I = Array.from(
+  ).find((b) => b.offsetParent !== null);
+  if (i) return i;
+  const v = document.activeElement instanceof HTMLElement ? document.activeElement.closest('[class*="sender"]') : null, h = v == null ? void 0 : v.querySelector("textarea");
+  if (h instanceof HTMLTextAreaElement) return h;
+  const y = Array.from(
     document.querySelectorAll('[class*="sender"] textarea')
   );
-  return I.find((S) => S.offsetParent !== null) ?? I[I.length - 1] ?? null;
+  return y.find((b) => b.offsetParent !== null) ?? y[y.length - 1] ?? null;
 }
-function pe() {
-  var r, t;
-  return (t = (r = window.QwenPaw) == null ? void 0 : r.chat) == null ? void 0 : t.composer;
+function me() {
+  var n, e;
+  return (e = (n = window.QwenPaw) == null ? void 0 : n.chat) == null ? void 0 : e.composer;
 }
-function ie(r) {
-  const t = pe();
-  if (t && typeof t.read == "function")
+function ae(n) {
+  const e = me();
+  if (e && typeof e.read == "function")
     try {
-      const c = t.read();
-      if (c && typeof c.text == "string")
+      const i = e.read();
+      if (i && typeof i.text == "string")
         return {
-          text: c.text,
-          snapshot: c,
-          element: V(r)
+          text: i.text,
+          snapshot: i,
+          element: V(n)
         };
     } catch {
     }
-  const u = V(r);
-  return u ? { text: u.value, snapshot: null, element: u } : null;
+  const c = V(n);
+  return c ? { text: c.value, snapshot: null, element: c } : null;
 }
-function Me(r, t, u, c) {
-  const v = pe();
-  if (r.snapshot && v && typeof v.replace == "function")
+function Ne(n, e, c, i) {
+  const v = me();
+  if (n.snapshot && v && typeof v.replace == "function")
     try {
-      if (v.replace(r.snapshot, u)) return !0;
+      if (v.replace(n.snapshot, c)) return !0;
     } catch {
     }
-  const w = r.element && r.element.isConnected ? r.element : V(c);
-  return !w || w.value !== t ? !1 : (bt(w, u), w.focus(), !0);
+  const h = n.element && n.element.isConnected ? n.element : V(i);
+  return !h || h.value !== e ? !1 : (bt(h, c), h.focus(), !0);
 }
-function St() {
+function qe() {
   try {
-    const r = a == null ? void 0 : a.getCurrentSessionId;
-    if (typeof r == "function") {
-      const t = r();
-      return typeof t == "string" && t ? t : null;
+    const n = a == null ? void 0 : a.getCurrentSessionId;
+    if (typeof n == "function") {
+      const e = n();
+      return typeof e == "string" && e ? e : null;
     }
   } catch {
   }
   return null;
 }
-function Ct(r) {
-  return r.length <= 1e3 ? r : `${r.slice(0, 500)}
-...(已截断)...
-${r.slice(-500)}`;
-}
-async function Pt(r) {
+function Ct() {
   try {
-    return await navigator.clipboard.writeText(r), !0;
+    const n = window.location.pathname.match(/\/chat\/([^/?#]+)/);
+    return n ? decodeURIComponent(n[1]) : "";
+  } catch {
+    return "";
+  }
+}
+function ue(n) {
+  if (!n || typeof n != "object") return null;
+  const e = n.provider_id ?? n.providerId, c = n.model_id ?? n.modelId ?? n.model;
+  return typeof e != "string" || !e || typeof c != "string" || !c ? null : {
+    provider_id: e,
+    model_id: c,
+    source: typeof n.model_source == "string" ? n.model_source : void 0
+  };
+}
+function gt(n, e) {
+  try {
+    const c = `qwenpaw-session-model:${n}:${e}`, i = sessionStorage.getItem(c);
+    return i ? ue(JSON.parse(i)) : null;
+  } catch {
+    return null;
+  }
+}
+async function Pt() {
+  var h;
+  try {
+    const y = (h = me()) == null ? void 0 : h.model;
+    if (typeof y == "function") {
+      const E = ue(await y());
+      if (E)
+        return { ...E, source: E.source || "composer" };
+    }
+  } catch {
+  }
+  if (!a) return null;
+  const n = Ct(), e = typeof a.getSelectedAgentId == "function" && a.getSelectedAgentId() || "default", i = (n ? [] : Array.from(new Set([qe() || "", "new"].filter(Boolean)))).map((y) => gt(e, y)).find(Boolean) || null, v = n ? `/chats/${encodeURIComponent(n)}/thinking` : `/chats/thinking-default${i ? `?${new URLSearchParams({
+    provider_id: i.provider_id,
+    model: i.model_id
+  }).toString()}` : ""}`;
+  try {
+    const y = await a.fetch(v);
+    return y.ok ? ue(await y.json()) : null;
+  } catch {
+    return null;
+  }
+}
+function It(n) {
+  return n.length <= 1e3 ? n : `${n.slice(0, 500)}
+...(已截断)...
+${n.slice(-500)}`;
+}
+async function _t(n) {
+  try {
+    return await navigator.clipboard.writeText(n), !0;
   } catch {
   }
   try {
-    const t = document.createElement("textarea");
-    t.value = r, t.style.position = "fixed", t.style.opacity = "0", document.body.appendChild(t), t.select();
-    const u = document.execCommand("copy");
-    return t.remove(), u;
+    const e = document.createElement("textarea");
+    e.value = n, e.style.position = "fixed", e.style.opacity = "0", document.body.appendChild(e), e.select();
+    const c = document.execCommand("copy");
+    return e.remove(), c;
   } catch {
     return !1;
   }
 }
-function W(r, t, u) {
-  if (!r) return t;
-  const c = u === "en" ? r.message_en : r.message;
-  return typeof c == "string" && c ? c : t;
+function W(n, e, c) {
+  if (!n) return e;
+  const i = c === "en" ? n.message_en : n.message;
+  return typeof i == "string" && i ? i : e;
 }
-class gt extends n.Component {
+class Rt extends r.Component {
   constructor() {
     super(...arguments), this.state = { error: null };
   }
-  static getDerivedStateFromError(t) {
-    return { error: t };
+  static getDerivedStateFromError(e) {
+    return { error: e };
   }
-  componentDidCatch(t) {
-    console.error(`[plugin:${X}] UI error`, t);
+  componentDidCatch(e) {
+    console.error(`[plugin:${X}] UI error`, e);
   }
   render() {
-    return this.state.error ? /* @__PURE__ */ n.createElement("span", { title: "AI prompt polish UI failed; refresh the page." }, "⚠️") : this.props.children;
+    return this.state.error ? /* @__PURE__ */ r.createElement("span", { title: "AI prompt polish UI failed; refresh the page." }, "⚠️") : this.props.children;
   }
 }
-function _t() {
-  const r = wt(vt()), t = Et[r], u = n.useRef(null), [c, v] = n.useState(!1), [w, I] = n.useState(!1), [b, S] = n.useState(
-    xt
-  ), [O, $] = n.useState("general"), [Y, Z] = n.useState(
+function kt() {
+  const n = Tt(xt()), e = vt[n], c = r.useRef(null), [i, v] = r.useState(!1), [h, y] = r.useState(!1), [E, b] = r.useState(
+    Et
+  ), [$, A] = r.useState("general"), [Y, Z] = r.useState(
     () => j("selected") || ""
-  ), [A, qe] = n.useState(
+  ), [O, Be] = r.useState(
     () => j("include-context") === "1"
-  ), [F, Be] = n.useState(() => {
+  ), [F, He] = r.useState(() => {
     const o = parseInt(j("context-rounds") || "3", 10);
     return Number.isFinite(o) ? Math.min(20, Math.max(1, o)) : 3;
-  }), [Ue, ee] = n.useState(!1), [je, me] = n.useState(!1), [E, P] = n.useState(null), [Qe, fe] = n.useState(!1), [d, N] = n.useState(null), [Je, ye] = n.useState(!1), [We, Ge] = n.useState(0), Ke = n.useRef(""), Xe = n.useRef(""), he = n.useRef(""), Ee = b.find((o) => o.id === Y) || b.find((o) => o.id === O) || b[0], M = async () => {
+  }), [je, ee] = r.useState(!1), [Qe, fe] = r.useState(!1), [T, g] = r.useState(null), [Je, he] = r.useState(!1), [d, M] = r.useState(null), [We, ye] = r.useState(!1), [Ge, Ke] = r.useState(0), Xe = r.useRef(""), Ve = r.useRef(""), we = r.useRef(""), ve = E.find((o) => o.id === Y) || E.find((o) => o.id === $) || E[0], N = async () => {
     if (a)
       try {
         const o = await a.fetch(`${k}/templates`), l = await o.json().catch(() => null);
         if (!o.ok || !l || !Array.isArray(l.templates)) return;
-        const i = l.templates;
-        S(i);
-        const s = typeof l.default == "string" ? l.default : "general";
-        $(s), Z((p) => {
+        const s = l.templates;
+        b(s);
+        const u = typeof l.default == "string" ? l.default : "general";
+        A(u), Z((p) => {
           const m = p || j("selected") || "";
-          return i.some((f) => f.id === m) ? m : s;
+          return s.some((f) => f.id === m) ? m : u;
         });
       } catch {
       }
   };
-  n.useEffect(() => {
-    M();
-  }, []), n.useEffect(() => {
+  r.useEffect(() => {
+    N();
+  }, []), r.useEffect(() => {
     const o = () => {
-      const l = V(u.current);
-      I(!!(l && l.value.trim()));
+      const l = V(c.current);
+      y(!!(l && l.value.trim()));
     };
     return o(), document.addEventListener("input", o, !0), document.addEventListener("focusin", o, !0), () => {
       document.removeEventListener("input", o, !0), document.removeEventListener("focusin", o, !0);
     };
   }, []);
-  const xe = async (o) => {
-    var i, s;
-    await Pt(o) ? (i = e == null ? void 0 : e.success) == null || i.call(e, t.copied) : (s = e == null ? void 0 : e.error) == null || s.call(e, t.copyFailed);
-  }, Ve = (o) => {
-    var i, s;
-    const l = ie(u.current);
-    if (l && Me(l, l.text, o, u.current)) {
-      (i = e == null ? void 0 : e.info) == null || i.call(e, t.undone);
+  const Ee = async (o) => {
+    var s, u;
+    await _t(o) ? (s = t == null ? void 0 : t.success) == null || s.call(t, e.copied) : (u = t == null ? void 0 : t.error) == null || u.call(t, e.copyFailed);
+  }, Ye = (o) => {
+    var s, u;
+    const l = ae(c.current);
+    if (l && Ne(l, l.text, o, c.current)) {
+      (s = t == null ? void 0 : t.info) == null || s.call(t, e.undone);
       return;
     }
-    (s = e == null ? void 0 : e.warning) == null || s.call(e, t.stale);
-  }, Ye = async () => {
-    if (!A || !a) return "";
+    (u = t == null ? void 0 : t.warning) == null || u.call(t, e.stale);
+  }, Ze = async () => {
+    if (!O || !a) return "";
     const o = window.location.pathname.match(/\/chat\/([^/?#]+)/), l = o ? decodeURIComponent(o[1]) : "";
     if (!l) return "";
     try {
-      const i = await a.fetch(`/chats/${encodeURIComponent(l)}`);
-      if (!i.ok) return "";
-      const s = await i.json().catch(() => null), p = Array.isArray(s == null ? void 0 : s.messages) ? s.messages : [], m = [];
+      const s = await a.fetch(`/chats/${encodeURIComponent(l)}`);
+      if (!s.ok) return "";
+      const u = await s.json().catch(() => null), p = Array.isArray(u == null ? void 0 : u.messages) ? u.messages : [], m = [];
       for (const f of p) {
         if (!f || f.type === "reasoning" || f.role !== "user" && f.role !== "assistant") continue;
-        const g = (Array.isArray(f.content) ? f.content : []).filter(
+        const P = (Array.isArray(f.content) ? f.content : []).filter(
           (C) => C && C.type === "text" && typeof C.text == "string"
         ).map((C) => C.text).join("").trim();
-        g && m.push(`${f.role}: ${Ct(g)}`);
+        P && m.push(`${f.role}: ${It(P)}`);
       }
-      const T = m.slice(-F * 2).join(`
+      const S = m.slice(-F * 2).join(`
 `);
-      return T.length > 4e3 ? T.slice(-4e3) : T;
+      return S.length > 4e3 ? S.slice(-4e3) : S;
     } catch {
       return "";
     }
   }, z = async (o = {}) => {
-    var f, R, g, C, we, Te, be, Se, Ce, Pe, ge;
-    if (c) return;
-    const l = o.textOverride !== void 0, i = l ? null : ie(u.current), s = l ? o.textOverride || "" : (i == null ? void 0 : i.text) || "", p = s.trim();
+    var f, _, P, C, Te, Se, be, Ce, ge, Pe, Ie;
+    if (i) return;
+    const l = o.textOverride !== void 0, s = l ? null : ae(c.current), u = l ? o.textOverride || "" : (s == null ? void 0 : s.text) || "", p = u.trim();
     if (!p) {
-      (f = e == null ? void 0 : e.warning) == null || f.call(e, t.empty);
+      (f = t == null ? void 0 : t.warning) == null || f.call(t, e.empty);
       return;
     }
     if (p.length > ce) {
-      (R = e == null ? void 0 : e.warning) == null || R.call(e, t.tooLong);
+      (_ = t == null ? void 0 : t.warning) == null || _.call(t, e.tooLong);
       return;
     }
     if (!a) {
-      (g = e == null ? void 0 : e.error) == null || g.call(e, t.failed);
+      (P = t == null ? void 0 : t.error) == null || P.call(t, e.failed);
       return;
     }
-    if (!l && !i) {
-      (C = e == null ? void 0 : e.warning) == null || C.call(e, t.noComposer);
+    if (!l && !s) {
+      (C = t == null ? void 0 : t.warning) == null || C.call(t, e.noComposer);
       return;
     }
     v(!0);
-    const m = new AbortController(), T = window.setTimeout(
+    const m = new AbortController(), S = window.setTimeout(
       () => m.abort(),
-      ft
+      ht
     );
     try {
-      let x = null;
-      try {
-        const ke = (we = pe()) == null ? void 0 : we.model;
-        typeof ke == "function" && (x = await ke());
-      } catch {
-        x = null;
+      const R = await Pt();
+      if (!R) {
+        (Te = t == null ? void 0 : t.error) == null || Te.call(t, e.modelUnavailable);
+        return;
       }
-      const H = o.templateId || Y || O || "general", te = o.mode || "polish", lt = await Ye(), ne = await a.fetch(`${k}/polish`, {
+      const U = o.templateId || Y || $ || "general", te = o.mode || "polish", it = await Ze(), ne = await a.fetch(`${k}/polish`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text: p,
-          locale: r,
-          template_id: H,
+          locale: n,
+          template_id: U,
           mode: te,
-          include_context: A,
+          include_context: O,
           context_rounds: F,
-          session_id: St(),
-          context_text: lt,
-          provider_id: (x == null ? void 0 : x.provider_id) || void 0,
-          model_id: (x == null ? void 0 : x.model_id) || void 0
+          session_id: qe(),
+          context_text: it,
+          provider_id: R.provider_id,
+          model_id: R.model_id
         }),
         signal: m.signal
-      }), y = await ne.json().catch(() => null);
+      }), w = await ne.json().catch(() => null);
       if (!ne.ok) {
-        (Te = e == null ? void 0 : e.error) == null || Te.call(
-          e,
+        (Se = t == null ? void 0 : t.error) == null || Se.call(
+          t,
           W(
-            y,
-            `${t.failed}: HTTP ${ne.status}`,
-            r
+            w,
+            `${e.failed}: HTTP ${ne.status}`,
+            n
           )
         );
         return;
       }
-      const L = y && typeof y.text == "string" ? y.text.trim() : "";
+      const L = w && typeof w.text == "string" ? w.text.trim() : "";
       if (!L) {
-        (be = e == null ? void 0 : e.error) == null || be.call(e, t.emptyResult);
+        (be = t == null ? void 0 : t.error) == null || be.call(t, e.emptyResult);
         return;
       }
-      const re = i || ie(u.current);
-      if (!re || !Me(re, re.text, L, u.current)) {
-        (Se = e == null ? void 0 : e.warning) == null || Se.call(e, t.stale);
+      const re = s || ae(c.current);
+      if (!re || !Ne(re, re.text, L, c.current)) {
+        (Ce = t == null ? void 0 : t.warning) == null || Ce.call(t, e.stale);
         return;
       }
-      const _e = te === "refine" ? We + 1 : 0;
-      Ge(_e), Z(H), Q("selected", H), Ke.current = L, Xe.current = s, he.current = typeof y.template_id == "string" ? y.template_id : H;
-      const at = y && y.debug && typeof y.debug == "object" ? y.debug : null, it = te === "refine" ? `${t.refined} #${_e}` : t.success, Re = y != null && y.model_fallback ? t.modelFallback : "";
-      (Ce = e == null ? void 0 : e.success) == null || Ce.call(e, {
-        content: n.createElement(
+      const _e = te === "refine" ? Ge + 1 : 0;
+      Ke(_e), Z(U), Q("selected", U), Xe.current = L, Ve.current = u, we.current = typeof w.template_id == "string" ? w.template_id : U;
+      const at = w && w.debug && typeof w.debug == "object" ? w.debug : null, ct = te === "refine" ? `${e.refined} #${_e}` : e.success, Re = w != null && w.model_fallback ? e.modelFallback : "";
+      (ge = t == null ? void 0 : t.success) == null || ge.call(t, {
+        content: r.createElement(
           "span",
           null,
-          it,
+          ct,
           Re ? `（${Re}）` : "",
           " ",
-          n.createElement(
+          r.createElement(
             "a",
             {
               role: "button",
               style: { marginLeft: 4 },
               onClick: () => {
-                xe(L);
+                Ee(L);
               }
             },
-            t.copy
+            e.copy
           ),
-          n.createElement(
+          r.createElement(
             "a",
             {
               role: "button",
               style: { marginLeft: 8 },
               onClick: () => {
-                ye(!1), N({ text: L, debug: at });
+                ye(!1), M({ text: L, debug: at });
               }
             },
-            t.view
+            e.view
           ),
-          n.createElement(
+          r.createElement(
             "a",
             {
               role: "button",
               style: { marginLeft: 8 },
-              onClick: () => Ve(s)
+              onClick: () => Ye(u)
             },
-            t.undo
+            e.undo
           )
         ),
         duration: 8
       });
-    } catch (x) {
-      x && x.name === "AbortError" ? (Pe = e == null ? void 0 : e.error) == null || Pe.call(e, t.timeout) : (ge = e == null ? void 0 : e.error) == null || ge.call(e, t.failed);
+    } catch (R) {
+      R && R.name === "AbortError" ? (Pe = t == null ? void 0 : t.error) == null || Pe.call(t, e.timeout) : (Ie = t == null ? void 0 : t.error) == null || Ie.call(t, e.failed);
     } finally {
-      window.clearTimeout(T), v(!1);
+      window.clearTimeout(S), v(!1);
     }
-  }, Ze = async (o) => {
-    var l, i, s;
+  }, et = async (o) => {
+    var l, s, u;
     if (a)
       try {
         const p = await a.fetch(`${k}/templates/default`, {
@@ -513,44 +561,44 @@ function _t() {
           body: JSON.stringify({ id: o })
         }), m = await p.json().catch(() => null);
         if (!p.ok) {
-          (l = e == null ? void 0 : e.error) == null || l.call(e, W(m, t.defaultFailed, r));
+          (l = t == null ? void 0 : t.error) == null || l.call(t, W(m, e.defaultFailed, n));
           return;
         }
-        $(o), (i = e == null ? void 0 : e.success) == null || i.call(e, t.defaultSet), await M();
+        A(o), (s = t == null ? void 0 : t.success) == null || s.call(t, e.defaultSet), await N();
       } catch {
-        (s = e == null ? void 0 : e.error) == null || s.call(e, t.defaultFailed);
+        (u = t == null ? void 0 : t.error) == null || u.call(t, e.defaultFailed);
       }
-  }, et = async () => {
-    var i, s, p, m, T;
-    if (!a || !E) return;
-    const o = E.name.trim(), l = E.system_prompt.trim();
+  }, tt = async () => {
+    var s, u, p, m, S;
+    if (!a || !T) return;
+    const o = T.name.trim(), l = T.system_prompt.trim();
     if (!o) {
-      (i = e == null ? void 0 : e.warning) == null || i.call(e, t.templateNameRequired);
+      (s = t == null ? void 0 : t.warning) == null || s.call(t, e.templateNameRequired);
       return;
     }
     if (l.length < se) {
-      (s = e == null ? void 0 : e.warning) == null || s.call(e, t.templatePromptRequired);
+      (u = t == null ? void 0 : t.warning) == null || u.call(t, e.templatePromptRequired);
       return;
     }
-    fe(!0);
+    he(!0);
     try {
-      const f = E.id ? `${k}/templates/${encodeURIComponent(E.id)}` : `${k}/templates`, R = await a.fetch(f, {
-        method: E.id ? "PUT" : "POST",
+      const f = T.id ? `${k}/templates/${encodeURIComponent(T.id)}` : `${k}/templates`, _ = await a.fetch(f, {
+        method: T.id ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: o, system_prompt: l })
-      }), g = await R.json().catch(() => null);
-      if (!R.ok) {
-        (p = e == null ? void 0 : e.error) == null || p.call(e, W(g, t.saveFailed, r));
+      }), P = await _.json().catch(() => null);
+      if (!_.ok) {
+        (p = t == null ? void 0 : t.error) == null || p.call(t, W(P, e.saveFailed, n));
         return;
       }
-      (m = e == null ? void 0 : e.success) == null || m.call(e, t.templateSaved), P(null), await M();
+      (m = t == null ? void 0 : t.success) == null || m.call(t, e.templateSaved), g(null), await N();
     } catch {
-      (T = e == null ? void 0 : e.error) == null || T.call(e, t.saveFailed);
+      (S = t == null ? void 0 : t.error) == null || S.call(t, e.saveFailed);
     } finally {
-      fe(!1);
+      he(!1);
     }
-  }, tt = async (o) => {
-    var l, i, s;
+  }, nt = async (o) => {
+    var l, s, u;
     if (a)
       try {
         const p = await a.fetch(
@@ -558,17 +606,17 @@ function _t() {
           { method: "DELETE" }
         ), m = await p.json().catch(() => null);
         if (!p.ok) {
-          (l = e == null ? void 0 : e.error) == null || l.call(e, W(m, t.deleteFailed, r));
+          (l = t == null ? void 0 : t.error) == null || l.call(t, W(m, e.deleteFailed, n));
           return;
         }
-        (i = e == null ? void 0 : e.success) == null || i.call(e, t.templateDeleted), await M();
+        (s = t == null ? void 0 : t.success) == null || s.call(t, e.templateDeleted), await N();
       } catch {
-        (s = e == null ? void 0 : e.error) == null || s.call(e, t.deleteFailed);
+        (u = t == null ? void 0 : t.error) == null || u.call(t, e.deleteFailed);
       }
-  }, ve = (o) => {
+  }, xe = (o) => {
     const l = o == null ? void 0 : o.key;
     if (l === "manage") {
-      me(!0);
+      fe(!0);
       return;
     }
     if (l === "settings") {
@@ -576,132 +624,132 @@ function _t() {
       return;
     }
     typeof l == "string" && l && (Z(l), Q("selected", l), z({ templateId: l }));
-  }, D = b.map((o) => ({
+  }, D = E.map((o) => ({
     key: o.id,
-    label: `${o.is_default ? "⭐ " : ""}${J(o, r)}`
+    label: `${o.is_default ? "⭐ " : ""}${J(o, n)}`
   }));
-  D.push({ type: "divider" }), D.push({ key: "manage", label: t.manageTemplates }), D.push({ key: "settings", label: t.settings });
-  const nt = () => {
-    Q("include-context", A ? "1" : "0"), Q("context-rounds", String(F)), ee(!1);
-  }, rt = Ee ? `${t.tooltip} · ${J(Ee, r)}` : t.tooltip, ot = /* @__PURE__ */ n.createElement(
+  D.push({ type: "divider" }), D.push({ key: "manage", label: e.manageTemplates }), D.push({ key: "settings", label: e.settings });
+  const rt = () => {
+    Q("include-context", O ? "1" : "0"), Q("context-rounds", String(F)), ee(!1);
+  }, ot = ve ? `${e.tooltip} · ${J(ve, n)}` : e.tooltip, lt = /* @__PURE__ */ r.createElement(
     "span",
     {
-      ref: u,
+      ref: c,
       style: { display: "inline-flex", alignItems: "center" }
     },
-    /* @__PURE__ */ n.createElement(st, { title: rt }, Ne ? /* @__PURE__ */ n.createElement(
-      Ne,
+    /* @__PURE__ */ r.createElement(ut, { title: ot }, Me ? /* @__PURE__ */ r.createElement(
+      Me,
       {
         type: "text",
         size: "small",
-        icon: B ? /* @__PURE__ */ n.createElement(B, null) : void 0,
-        menu: { items: D, onClick: ve },
+        icon: B ? /* @__PURE__ */ r.createElement(B, null) : void 0,
+        menu: { items: D, onClick: xe },
         onClick: () => {
           z();
         },
         buttonsRender: (o) => {
-          const [l, i] = o;
+          const [l, s] = o;
           return [
-            n.cloneElement(l, {
+            r.cloneElement(l, {
               id: "prompt-polish-btn",
-              "aria-label": t.tooltip,
-              disabled: !w || c,
-              loading: c
+              "aria-label": e.tooltip,
+              disabled: !h || i,
+              loading: i
             }),
-            i
+            s
           ];
         }
       },
-      q ? /* @__PURE__ */ n.createElement(q, null) : "✨"
-    ) : /* @__PURE__ */ n.createElement("span", { style: { display: "inline-flex", alignItems: "center" } }, /* @__PURE__ */ n.createElement(
-      h,
+      q ? /* @__PURE__ */ r.createElement(q, null) : "✨"
+    ) : /* @__PURE__ */ r.createElement("span", { style: { display: "inline-flex", alignItems: "center" } }, /* @__PURE__ */ r.createElement(
+      x,
       {
         id: "prompt-polish-btn",
         type: "text",
         size: "small",
         shape: "circle",
-        "aria-label": t.tooltip,
-        disabled: !w || c,
-        loading: c,
-        icon: q && !c ? /* @__PURE__ */ n.createElement(q, null) : void 0,
+        "aria-label": e.tooltip,
+        disabled: !h || i,
+        loading: i,
+        icon: q && !i ? /* @__PURE__ */ r.createElement(q, null) : void 0,
         onClick: () => {
           z();
         }
       }
-    ), /* @__PURE__ */ n.createElement(
+    ), /* @__PURE__ */ r.createElement(
       G,
       {
-        menu: { items: D, onClick: ve },
+        menu: { items: D, onClick: xe },
         trigger: ["click"]
       },
-      /* @__PURE__ */ n.createElement(
-        h,
+      /* @__PURE__ */ r.createElement(
+        x,
         {
           type: "text",
           size: "small",
           shape: "circle",
-          "aria-label": t.manageTemplates,
-          disabled: c,
-          icon: B ? /* @__PURE__ */ n.createElement(B, null) : "▾"
+          "aria-label": e.manageTemplates,
+          disabled: i,
+          icon: B ? /* @__PURE__ */ r.createElement(B, null) : "▾"
         }
       )
     )))
   );
-  return /* @__PURE__ */ n.createElement(n.Fragment, null, ot, /* @__PURE__ */ n.createElement(
+  return /* @__PURE__ */ r.createElement(r.Fragment, null, lt, /* @__PURE__ */ r.createElement(
     oe,
     {
-      open: Ue,
-      title: t.settings,
+      open: je,
+      title: e.settings,
       onCancel: () => ee(!1),
-      onOk: nt,
-      okText: t.save,
-      cancelText: t.cancel,
+      onOk: rt,
+      okText: e.save,
+      cancelText: e.cancel,
       okButtonProps: { "data-testid": "prompt-polish-save-settings" },
       destroyOnHidden: !0
     },
-    /* @__PURE__ */ n.createElement(
-      dt,
+    /* @__PURE__ */ r.createElement(
+      pt,
       {
         "data-testid": "prompt-polish-context-toggle",
-        checked: A,
-        onChange: (o) => qe(!!o.target.checked)
+        checked: O,
+        onChange: (o) => Be(!!o.target.checked)
       },
-      t.includeContext
+      e.includeContext
     ),
-    /* @__PURE__ */ n.createElement("div", { style: { marginTop: 10, display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ n.createElement("span", null, t.contextRounds), /* @__PURE__ */ n.createElement(
-      ut,
+    /* @__PURE__ */ r.createElement("div", { style: { marginTop: 10, display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ r.createElement("span", null, e.contextRounds), /* @__PURE__ */ r.createElement(
+      dt,
       {
         min: 1,
         max: 20,
         value: F,
-        disabled: !A,
-        onChange: (o) => Be(typeof o == "number" ? o : 3)
+        disabled: !O,
+        onChange: (o) => He(typeof o == "number" ? o : 3)
       }
     )),
-    /* @__PURE__ */ n.createElement("div", { style: { marginTop: 10, color: "#888", fontSize: 12 } }, t.contextHint)
-  ), /* @__PURE__ */ n.createElement(
+    /* @__PURE__ */ r.createElement("div", { style: { marginTop: 10, color: "#888", fontSize: 12 } }, e.contextHint)
+  ), /* @__PURE__ */ r.createElement(
     oe,
     {
-      open: je,
-      title: t.manageTemplates,
+      open: Qe,
+      title: e.manageTemplates,
       width: 720,
       footer: null,
       onCancel: () => {
-        me(!1), P(null);
+        fe(!1), g(null);
       },
       destroyOnHidden: !0
     },
-    /* @__PURE__ */ n.createElement("div", { style: { marginBottom: 12 } }, /* @__PURE__ */ n.createElement(
-      h,
+    /* @__PURE__ */ r.createElement("div", { style: { marginBottom: 12 } }, /* @__PURE__ */ r.createElement(
+      x,
       {
         "data-testid": "prompt-polish-new-template",
         type: "primary",
-        icon: De ? /* @__PURE__ */ n.createElement(De, null) : void 0,
-        onClick: () => P({ name: "", system_prompt: "" })
+        icon: De ? /* @__PURE__ */ r.createElement(De, null) : void 0,
+        onClick: () => g({ name: "", system_prompt: "" })
       },
-      t.newTemplate
+      e.newTemplate
     )),
-    E ? /* @__PURE__ */ n.createElement(
+    T ? /* @__PURE__ */ r.createElement(
       "div",
       {
         style: {
@@ -711,195 +759,195 @@ function _t() {
           marginBottom: 12
         }
       },
-      /* @__PURE__ */ n.createElement(
+      /* @__PURE__ */ r.createElement(
         K,
         {
-          value: E.name,
-          placeholder: t.templateName,
-          onChange: (o) => P({ ...E, name: o.target.value })
+          value: T.name,
+          placeholder: e.templateName,
+          onChange: (o) => g({ ...T, name: o.target.value })
         }
       ),
-      /* @__PURE__ */ n.createElement(
-        U,
+      /* @__PURE__ */ r.createElement(
+        H,
         {
           rows: 6,
           style: { marginTop: 8 },
-          value: E.system_prompt,
-          placeholder: t.templatePromptHint,
-          onChange: (o) => P({ ...E, system_prompt: o.target.value })
+          value: T.system_prompt,
+          placeholder: e.templatePromptHint,
+          onChange: (o) => g({ ...T, system_prompt: o.target.value })
         }
       ),
-      /* @__PURE__ */ n.createElement(ae, { style: { marginTop: 8 } }, /* @__PURE__ */ n.createElement(
-        h,
+      /* @__PURE__ */ r.createElement(ie, { style: { marginTop: 8 } }, /* @__PURE__ */ r.createElement(
+        x,
         {
           "data-testid": "prompt-polish-save-template",
           type: "primary",
-          loading: Qe,
+          loading: Je,
           onClick: () => {
-            et();
+            tt();
           }
         },
-        t.save
-      ), /* @__PURE__ */ n.createElement(h, { onClick: () => P(null) }, t.cancel))
+        e.save
+      ), /* @__PURE__ */ r.createElement(x, { onClick: () => g(null) }, e.cancel))
     ) : null,
-    /* @__PURE__ */ n.createElement(
-      _,
+    /* @__PURE__ */ r.createElement(
+      I,
       {
-        dataSource: b,
-        locale: { emptyText: t.noTemplates },
-        renderItem: (o) => /* @__PURE__ */ n.createElement(
+        dataSource: E,
+        locale: { emptyText: e.noTemplates },
+        renderItem: (o) => /* @__PURE__ */ r.createElement(
           yt,
           {
             "data-testid": `prompt-polish-template-${o.id}`,
             actions: [
-              /* @__PURE__ */ n.createElement(
-                h,
+              /* @__PURE__ */ r.createElement(
+                x,
                 {
                   key: "star",
                   "data-testid": `prompt-polish-star-${o.id}`,
                   type: "text",
                   size: "small",
-                  title: o.is_default ? t.default : t.setDefault,
-                  icon: o.is_default ? Oe ? /* @__PURE__ */ n.createElement(Oe, { style: { color: "#f5a623" } }) : "⭐" : Ie ? /* @__PURE__ */ n.createElement(Ie, null) : "☆",
+                  title: o.is_default ? e.default : e.setDefault,
+                  icon: o.is_default ? $e ? /* @__PURE__ */ r.createElement($e, { style: { color: "#f5a623" } }) : "⭐" : ke ? /* @__PURE__ */ r.createElement(ke, null) : "☆",
                   onClick: () => {
-                    Ze(o.id);
+                    et(o.id);
                   }
                 }
               ),
-              o.builtin ? null : /* @__PURE__ */ n.createElement(
-                h,
+              o.builtin ? null : /* @__PURE__ */ r.createElement(
+                x,
                 {
                   key: "edit",
                   "data-testid": `prompt-polish-edit-${o.id}`,
                   type: "text",
                   size: "small",
-                  title: t.editTemplate,
-                  icon: $e ? /* @__PURE__ */ n.createElement($e, null) : void 0,
-                  onClick: () => P({
+                  title: e.editTemplate,
+                  icon: Ae ? /* @__PURE__ */ r.createElement(Ae, null) : void 0,
+                  onClick: () => g({
                     id: o.id,
-                    name: J(o, r),
+                    name: J(o, n),
                     system_prompt: o.system_prompt || ""
                   })
                 }
               ),
-              o.builtin ? null : /* @__PURE__ */ n.createElement(
-                pt,
+              o.builtin ? null : /* @__PURE__ */ r.createElement(
+                mt,
                 {
                   key: "delete",
-                  title: t.confirmDelete,
-                  okText: t.delete,
-                  cancelText: t.cancel,
+                  title: e.confirmDelete,
+                  okText: e.delete,
+                  cancelText: e.cancel,
                   onConfirm: () => {
-                    tt(o.id);
+                    nt(o.id);
                   }
                 },
-                /* @__PURE__ */ n.createElement(
-                  h,
+                /* @__PURE__ */ r.createElement(
+                  x,
                   {
                     "data-testid": `prompt-polish-delete-${o.id}`,
                     type: "text",
                     size: "small",
                     danger: !0,
-                    title: t.delete,
-                    icon: Ae ? /* @__PURE__ */ n.createElement(Ae, null) : void 0
+                    title: e.delete,
+                    icon: Oe ? /* @__PURE__ */ r.createElement(Oe, null) : void 0
                   }
                 )
               )
             ].filter(Boolean)
           },
-          /* @__PURE__ */ n.createElement(
-            ht,
+          /* @__PURE__ */ r.createElement(
+            wt,
             {
-              title: /* @__PURE__ */ n.createElement(ae, null, /* @__PURE__ */ n.createElement("span", null, J(o, r)), o.is_default ? /* @__PURE__ */ n.createElement(le, { color: "gold" }, t.default) : null, o.builtin ? /* @__PURE__ */ n.createElement(le, null, t.builtin) : /* @__PURE__ */ n.createElement(le, { color: "blue" }, t.custom))
+              title: /* @__PURE__ */ r.createElement(ie, null, /* @__PURE__ */ r.createElement("span", null, J(o, n)), o.is_default ? /* @__PURE__ */ r.createElement(le, { color: "gold" }, e.default) : null, o.builtin ? /* @__PURE__ */ r.createElement(le, null, e.builtin) : /* @__PURE__ */ r.createElement(le, { color: "blue" }, e.custom))
             }
           )
         )
       }
     )
-  ), /* @__PURE__ */ n.createElement(
+  ), /* @__PURE__ */ r.createElement(
     oe,
     {
       open: !!d,
-      title: t.result,
+      title: e.result,
       width: 680,
-      onCancel: () => N(null),
-      footer: /* @__PURE__ */ n.createElement(ae, null, /* @__PURE__ */ n.createElement(
-        h,
+      onCancel: () => M(null),
+      footer: /* @__PURE__ */ r.createElement(ie, null, /* @__PURE__ */ r.createElement(
+        x,
         {
           "data-testid": "prompt-polish-preview-copy",
-          icon: Le ? /* @__PURE__ */ n.createElement(Le, null) : void 0,
+          icon: Le ? /* @__PURE__ */ r.createElement(Le, null) : void 0,
           onClick: () => {
-            d && xe(d.text);
+            d && Ee(d.text);
           }
         },
-        t.copy
-      ), /* @__PURE__ */ n.createElement(
-        h,
+        e.copy
+      ), /* @__PURE__ */ r.createElement(
+        x,
         {
           "data-testid": "prompt-polish-preview-details",
-          icon: Fe ? /* @__PURE__ */ n.createElement(Fe, null) : void 0,
+          icon: Fe ? /* @__PURE__ */ r.createElement(Fe, null) : void 0,
           onClick: () => ye((o) => !o)
         },
-        t.requestDetails
-      ), /* @__PURE__ */ n.createElement(
-        h,
+        e.requestDetails
+      ), /* @__PURE__ */ r.createElement(
+        x,
         {
           "data-testid": "prompt-polish-preview-refine",
           type: "primary",
           onClick: () => {
             const o = d;
-            N(null), o && z({
+            M(null), o && z({
               mode: "refine",
               textOverride: o.text,
-              templateId: he.current || Y
+              templateId: we.current || Y
             });
           }
         },
-        t.continueRefine
-      ), /* @__PURE__ */ n.createElement(h, { onClick: () => N(null) }, t.close)),
+        e.continueRefine
+      ), /* @__PURE__ */ r.createElement(x, { onClick: () => M(null) }, e.close)),
       destroyOnHidden: !0
     },
-    /* @__PURE__ */ n.createElement(U, { value: (d == null ? void 0 : d.text) || "", readOnly: !0, rows: 12 }),
-    Je && (d != null && d.debug) ? /* @__PURE__ */ n.createElement("div", { style: { marginTop: 12 } }, /* @__PURE__ */ n.createElement("div", { style: { color: "#666", fontSize: 12, marginBottom: 6 } }, t.template, ":", " ", Tt(d.debug.template_name, r) || d.debug.template_id, " ", "· ", t.model, ": ", d.debug.model, " · ", t.context, ":", " ", d.debug.context_used ? t.yes : t.no), /* @__PURE__ */ n.createElement("div", { style: { marginBottom: 4 } }, t.systemPrompt), /* @__PURE__ */ n.createElement(
-      U,
+    /* @__PURE__ */ r.createElement(H, { value: (d == null ? void 0 : d.text) || "", readOnly: !0, rows: 12 }),
+    We && (d != null && d.debug) ? /* @__PURE__ */ r.createElement("div", { style: { marginTop: 12 } }, /* @__PURE__ */ r.createElement("div", { style: { color: "#666", fontSize: 12, marginBottom: 6 } }, e.template, ":", " ", St(d.debug.template_name, n) || d.debug.template_id, " ", "· ", e.model, ": ", d.debug.model, " · ", e.context, ":", " ", d.debug.context_used ? e.yes : e.no), /* @__PURE__ */ r.createElement("div", { style: { marginBottom: 4 } }, e.systemPrompt), /* @__PURE__ */ r.createElement(
+      H,
       {
         value: d.debug.system_prompt,
         readOnly: !0,
         rows: 6
       }
-    ), /* @__PURE__ */ n.createElement("div", { style: { margin: "8px 0 4px" } }, t.userPrompt), /* @__PURE__ */ n.createElement(U, { value: d.debug.user_prompt, readOnly: !0, rows: 6 })) : null
+    ), /* @__PURE__ */ r.createElement("div", { style: { margin: "8px 0 4px" } }, e.userPrompt), /* @__PURE__ */ r.createElement(H, { value: d.debug.user_prompt, readOnly: !0, rows: 6 })) : null
   ));
 }
-let ue = null;
-function de() {
-  var t;
-  const r = ue;
-  ue = null;
+let de = null;
+function pe() {
+  var e;
+  const n = de;
+  de = null;
   try {
-    (t = r == null ? void 0 : r.dispose) == null || t.call(r);
+    (e = n == null ? void 0 : n.dispose) == null || e.call(n);
   } catch {
   }
   try {
-    window.removeEventListener("pagehide", de);
+    window.removeEventListener("pagehide", pe);
   } catch {
   }
 }
-function Rt() {
-  var r, t, u, c;
-  if (!a || !((u = (t = (r = window.QwenPaw) == null ? void 0 : r.chat) == null ? void 0 : t.sender) != null && u.addPrefix)) {
+function $t() {
+  var n, e, c, i;
+  if (!a || !((c = (e = (n = window.QwenPaw) == null ? void 0 : n.chat) == null ? void 0 : e.sender) != null && c.addPrefix)) {
     console.error(
       `[plugin:${X}] host SDK is unavailable; plugin not registered`
     );
     return;
   }
   try {
-    (c = window.__promptPolishCleanup) == null || c.call(window);
+    (i = window.__promptPolishCleanup) == null || i.call(window);
   } catch {
   }
-  ue = window.QwenPaw.chat.sender.addPrefix(
+  de = window.QwenPaw.chat.sender.addPrefix(
     X,
-    /* @__PURE__ */ n.createElement(gt, null, /* @__PURE__ */ n.createElement(_t, null)),
+    /* @__PURE__ */ r.createElement(Rt, null, /* @__PURE__ */ r.createElement(kt, null)),
     { id: "prompt-polish-btn", order: 100 }
-  ), window.__promptPolishCleanup = de, window.addEventListener("pagehide", de), console.info(`[plugin:${X}] AI prompt polish button registered`);
+  ), window.__promptPolishCleanup = pe, window.addEventListener("pagehide", pe), console.info(`[plugin:${X}] AI prompt polish button registered`);
 }
-Rt();
+$t();

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.0 — 2026-12-02
+
+- **会话模型跟随（QwenPaw 2.3.0+）**：已有会话通过
+  `GET /chats/{chatId}/thinking` 读取当前模型；新会话读取
+  `sessionStorage['qwenpaw-session-model:<agentId>:new']`，并经
+  `GET /chats/thinking-default` 校验。每次点击润色实时解析，切换模型后下一次
+  润色立即生效，无需刷新页面。
+- **不再静默使用默认模型**：宿主未提供模型信息时直接报错、不发起润色。
+- QwenPaw 2.3.1+ 仍优先使用公开 `chat.composer.model()`。
+- 保留“选中模型调用失败 → 回退默认模型”的既有显式回退，并继续标注
+  `model_fallback`。
+- 文档示例不再写死具体模型 ID。
+
 ## 1.2.0 — 2026-11-28
 
 - **P0-1 模型跟随 / 精确选择器**：2.3.1+ 通过 `chat.composer.model()` 使用当前会话模型；

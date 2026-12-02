@@ -7,6 +7,10 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$here"
 
+version="$(python3 -c 'import json; print(json.load(open("plugin.json"))["version"])')"
+tag="v${version}"
+asset="build/prompt-polish-${version}.zip"
+
 owner="Moonlit-Pages"
 repo="qwenpaw-prompt-polish"
 token_file="${TOKEN_FILE:-/tmp/gh_pat}"
@@ -32,16 +36,16 @@ git remote get-url origin >/dev/null 2>&1 || \
 echo "==> push main"
 "${git_auth[@]}" push -u origin main
 
-if ! git rev-parse -q --verify refs/tags/v1.0.0 >/dev/null; then
-  git tag -a v1.0.0 -m "v1.0.0"
+if ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+  git tag -a "${tag}" -m "${tag}"
 fi
-echo "==> push tag"
-"${git_auth[@]}" push origin v1.0.0
+echo "==> push tag ${tag}"
+"${git_auth[@]}" push origin "${tag}"
 
-if ! gh release view v1.0.0 >/dev/null 2>&1; then
-  echo "==> create release"
-  gh release create v1.0.0 build/prompt-polish-1.0.0.zip \
-    --title "v1.0.0" \
+if ! gh release view "${tag}" >/dev/null 2>&1; then
+  echo "==> create release ${tag}"
+  gh release create "${tag}" "${asset}" \
+    --title "${tag}" \
     --notes-file CHANGELOG.md
 fi
 
@@ -52,4 +56,4 @@ gh repo edit "$owner/$repo" \
 echo "==> repo"
 gh repo view "$owner/$repo" --json name,visibility,url,description
 echo "==> release"
-gh release view v1.0.0 --json url,tagName,assets
+gh release view "${tag}" --json url,tagName,assets

@@ -1,7 +1,7 @@
 {
   "id": "prompt-polish",
   "name": "AI Prompt Polish",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "general",
   "description": "Polish the prompt in the chat composer with the session model. Includes templates, optional recent-context injection, preview/refine, copy and request details (AI 提示词润色).",
   "author": "Moonlit-Pages",

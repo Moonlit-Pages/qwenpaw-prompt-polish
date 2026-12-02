@@ -27,10 +27,16 @@
 
 ### 模型（P0-1）
 
-- QwenPaw **≥ 2.3.1**：通过公开 `chat.composer.model()` 读取当前会话模型，
-  润色使用同一个模型；模型不可用时自动回退工作区默认模型，并在提示中标注。
-- QwenPaw **2.3.0**：没有公开的会话模型读取 API，使用工作区默认模型。
-- 不使用私有 `ProviderManager` / `/models` 路由，不硬编码模型列表。
+- QwenPaw **≥ 2.3.0**：每次润色时读取当前会话模型，润色使用同一个模型：
+  - 2.3.1+ 优先使用公开 `chat.composer.model()`；
+  - 2.3.0 使用 Console 的 `GET /chats/{chatId}/thinking` 读取已有会话模型；
+  - 新会话读取 `sessionStorage` 的 `qwenpaw-session-model:<agentId>:new`，
+    并通过 `GET /chats/thinking-default` 校验。
+- 切换会话模型后无需刷新页面：下一次点击润色会重新解析并使用新模型。
+- 宿主未提供模型信息时**直接报错、不发起润色**，不静默回退默认模型。
+- 选中模型调用失败时仍保留原有回退逻辑：改用工作区默认模型，并在提示中标注
+  `model_fallback`，不静默换模型。
+- 不使用私有 `ProviderManager` / `/models` 路由，不硬编码模型列表或模型 ID。
 
 ### 上下文（P1-2，默认关闭）
 
@@ -88,7 +94,8 @@ qwenpaw plugin install ./prompt-polish-1.2.0.zip --force
 | --- | --- |
 | QwenPaw | ≥ 2.3.0 |
 | 插件 SDK | 1.1.0（`apps` / `models` / `logging` / `storage`） |
-| 会话模型跟随 | QwenPaw ≥ 2.3.1（2.3.0 回退工作区默认模型） |
+| 会话模型跟随 | QwenPaw ≥ 2.3.0 |
+| 宿主未提供模型信息 | 直接报错，不发起润色 |
 | 输入长度 | ≤ 12,000 字符 |
 | 上下文 | 可选，1–20 轮，总预算 4,000 字 |
 | 存储 | 模板与默认选择存于插件 `context.storage`（workspace 级） |
@@ -110,8 +117,8 @@ Content-Type: application/json
   "context_rounds": 3,
   "session_id": "...",
   "context_text": "user: 上一轮问题\nassistant: 上一轮回答",
-  "provider_id": "deepseek",
-  "model_id": "deepseek-flash"
+  "provider_id": "<当前会话 provider>",
+  "model_id": "<当前会话 model>"
 }
 ```
 
@@ -125,7 +132,7 @@ Content-Type: application/json
 | `context_rounds` | 否 | 1–20，默认 3 |
 | `session_id` | 否 | 开启上下文时的会话标识（后端 fallback 用） |
 | `context_text` | 否 | 前端读取的当前会话文本；开启上下文时优先使用 |
-| `provider_id` / `model_id` | 否 | 必须同时提供；缺省用工作区默认模型 |
+| `provider_id` / `model_id` | 否 | 必须同时提供；插件 UI 总会提供当前会话模型。直接调用 API 时缺省用工作区默认模型 |
 
 成功返回：
 
@@ -137,7 +144,7 @@ Content-Type: application/json
   "style": "structured",
   "locale": "zh",
   "mode": "polish",
-  "model": "deepseek/deepseek-flash",
+  "model": "<provider>/<model>",
   "model_fallback": false,
   "input_chars": 12,
   "output_chars": 30,
@@ -189,7 +196,8 @@ Content-Type: application/json
   再由该后端调用你配置的模型。
 - 不记录提示词/上下文正文到日志、磁盘或遥测；模板仅存于插件 storage。
 - 润色结果只写回输入框，不会自动发送；发送动作始终由用户完成。
-- 模型不可用时自动回退默认模型，并在提示中明确标注，不静默换模型。
+- 宿主未提供模型信息时直接报错，不发起润色；选中模型调用失败时才回退默认模型，
+  并在提示中明确标注，不静默换模型。
 
 ## 开发
 
@@ -222,7 +230,7 @@ prompt-polish/
 ## 已知限制
 
 - 按钮只挂在 Console 的聊天输入框；CLI / 频道消息没有该按钮。
-- 2.3.0 无公开会话模型读取 API，只能使用工作区默认模型；2.3.1+ 才跟随会话模型。
+- 宿主未返回可用的 provider/model 时，插件会拒绝润色并提示刷新/升级，不会猜测模型。
 - 暂不做工具感知/项目扫描（公开 SDK 未暴露对应 API；避免读私有配置）。
 - 模板暂不支持拖拽排序 / 导入导出（后续版本）。
 - 上下文由前端读取当前 Console 会话；读取失败时自动忽略，不影响润色。

@@ -111,6 +111,7 @@ const TEXT: Record<Locale, Record<string, string>> = {
     setDefault: "设为默认",
     noTemplates: "暂无模板",
     modelFallback: "当前会话模型不可用，已用默认模型",
+    modelUnavailable: "无法读取当前会话模型，本次未润色；请刷新页面或升级 QwenPaw",
   },
   en: {
     tooltip: "Polish prompt with AI",
@@ -168,6 +169,8 @@ const TEXT: Record<Locale, Record<string, string>> = {
     setDefault: "Set as default",
     noTemplates: "No templates",
     modelFallback: "Session model unavailable; used the default model",
+    modelUnavailable:
+      "Could not read the current chat model; nothing was polished. Refresh the page or upgrade QwenPaw.",
   },
 };
 
@@ -209,6 +212,12 @@ interface DebugInfo {
   model_fallback: boolean;
   context_used: boolean;
   context_chars: number;
+}
+
+interface ModelRef {
+  provider_id: string;
+  model_id: string;
+  source?: string;
 }
 
 interface PreviewState {
@@ -413,6 +422,97 @@ function currentSessionId(): string | null {
     // Ignore: context is best-effort.
   }
   return null;
+}
+
+function currentChatId(): string {
+  try {
+    const match = window.location.pathname.match(/\/chat\/([^/?#]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  } catch {
+    return "";
+  }
+}
+
+function normalizeModelSlot(payload: any): ModelRef | null {
+  if (!payload || typeof payload !== "object") return null;
+  const provider = payload.provider_id ?? payload.providerId;
+  const model = payload.model_id ?? payload.modelId ?? payload.model;
+  if (typeof provider !== "string" || !provider) return null;
+  if (typeof model !== "string" || !model) return null;
+  return {
+    provider_id: provider,
+    model_id: model,
+    source:
+      typeof payload.model_source === "string" ? payload.model_source : undefined,
+  };
+}
+
+function readSessionModel(agentId: string, sessionId: string): ModelRef | null {
+  try {
+    const key = `qwenpaw-session-model:${agentId}:${sessionId}`;
+    const raw = sessionStorage.getItem(key);
+    return raw ? normalizeModelSlot(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolve the model the current conversation actually uses.
+ *
+ * - QwenPaw 2.3.1+ exposes ``chat.composer.model()``.
+ * - QwenPaw 2.3.0 consoles persist an existing chat model server-side and
+ *   expose it through ``/chats/{id}/thinking``.
+ * - A new chat keeps its pick in sessionStorage until the first message.
+ *
+ * Fetched per polish request, so switching the conversation model takes
+ * effect on the next click without reloading the page.
+ */
+async function resolveChatModel(): Promise<ModelRef | null> {
+  try {
+    const modelFn = composerApi()?.model;
+    if (typeof modelFn === "function") {
+      const resolved = normalizeModelSlot(await modelFn());
+      if (resolved) {
+        return { ...resolved, source: resolved.source || "composer" };
+      }
+    }
+  } catch {
+    // Older hosts: fall through to the console chat API.
+  }
+
+  if (!host) return null;
+
+  const chatId = currentChatId();
+  const agentId =
+    typeof (host as any).getSelectedAgentId === "function"
+      ? (host as any).getSelectedAgentId() || "default"
+      : "default";
+  const sessionIds = chatId
+    ? []
+    : Array.from(new Set([currentSessionId() || "", "new"].filter(Boolean)));
+  const draft = sessionIds
+    .map((sessionId) => readSessionModel(agentId, sessionId))
+    .find(Boolean) || null;
+
+  const path = chatId
+    ? `/chats/${encodeURIComponent(chatId)}/thinking`
+    : `/chats/thinking-default${
+        draft
+          ? `?${new URLSearchParams({
+              provider_id: draft.provider_id,
+              model: draft.model_id,
+            }).toString()}`
+          : ""
+      }`;
+
+  try {
+    const response = await host.fetch(path);
+    if (!response.ok) return null;
+    return normalizeModelSlot(await response.json());
+  } catch {
+    return null;
+  }
 }
 
 function truncateContextText(text: string): string {
@@ -635,14 +735,10 @@ function PromptPolishButton(): ReactNS.ReactElement {
       REQUEST_TIMEOUT_MS,
     );
     try {
-      let model: any = null;
-      try {
-        const modelFn = composerApi()?.model;
-        if (typeof modelFn === "function") {
-          model = await modelFn();
-        }
-      } catch {
-        model = null;
+      const model = await resolveChatModel();
+      if (!model) {
+        message?.error?.(text.modelUnavailable);
+        return;
       }
 
       const templateId =
@@ -661,8 +757,8 @@ function PromptPolishButton(): ReactNS.ReactElement {
           context_rounds: contextRounds,
           session_id: currentSessionId(),
           context_text: contextText,
-          provider_id: model?.provider_id || undefined,
-          model_id: model?.model_id || undefined,
+          provider_id: model.provider_id,
+          model_id: model.model_id,
         }),
         signal: controller.signal,
       });
